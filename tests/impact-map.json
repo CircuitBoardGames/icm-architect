@@ -1,7 +1,7 @@
 {
  "generated": {
-  "sha": "5fabb500b9859001eaf077cea488f28747f34762",
-  "time": "2026-11-29T04:48:32Z"
+  "sha": "b7e5fde334441169ae601d15bd128f3c7c278465",
+  "time": "2026-12-06T04:59:41Z"
  },
  "tests": {
   "tests/test_skill_links.py": [
