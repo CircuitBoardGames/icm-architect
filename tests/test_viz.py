@@ -54,14 +54,23 @@ def _script_block(html):
     return html[start:html.index("</script", start)]
 
 
-@pytest.mark.parametrize("payload", ["</script><script>window.PWNED = 1</script>", "<!--<script>", "__NAME__"])
-def test_a_note_body_or_title_cannot_close_or_derail_the_bundle_script_block(tmp_path, payload):
+def _assert_note_payload_stays_inside_the_bundle(tmp_path, payload):
     block = _script_block(_render(tmp_path, "W", body=payload, title=payload))
     assert block.rstrip().endswith(";"), "the bundle's script block was closed before its end"
     assert "<!--" not in block and "<script" not in block, block
     data = json.loads(block[block.index("window.BUNDLE = ") + len("window.BUNDLE = "):].rstrip().rstrip(";"))
     assert payload in json.dumps(data, ensure_ascii=False)
     assert json.loads(block[len("window.BUNDLE_NAME = "):block.index(";\nwindow.BUNDLE = ")]) == "W"
+
+
+@pytest.mark.parametrize("payload", ["</script><script>window.PWNED = 1</script>", "<!--<script>"])
+def test_a_note_body_or_title_cannot_close_or_derail_the_bundle_script_block(tmp_path, payload):
+    _assert_note_payload_stays_inside_the_bundle(tmp_path, payload)
+
+
+def test_a_note_body_holding_the_name_token_stays_a_plain_string__control(tmp_path):
+    """PASSES ON BASE: __DATA__ was always filled after __NAME__, so a token in a note was never rewritten."""
+    _assert_note_payload_stays_inside_the_bundle(tmp_path, "__NAME__")
 
 
 def test_a_heading_cannot_open_an_html_comment_in_the_script_block(tmp_path):
