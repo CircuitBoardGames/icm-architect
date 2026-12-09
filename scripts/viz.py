@@ -129,8 +129,11 @@ def main():
     bundle = {"nodes": nodes, "bodies": bodies, "types": types, "palette": palette,
               "edges": [{"data": {"id": f"{s}__{t}", "source": s, "target": t}} for s, t in sorted(edges)],
               "root": max(degree, key=degree.get) if degree else (nodes[0]["data"]["id"] if nodes else "")}
-    data = json.dumps(bundle, ensure_ascii=False).replace("</", "<\\/")
-    html = SHELL.replace("__NAME__", json.dumps(" + ".join(names))).replace("__DATA__", data)
+    # Both values land inside a <script>: "</" is escaped in each so no heading or note can close
+    # it, and both slots are filled in one pass so neither value can carry the other's token.
+    slots = {"__NAME__": " + ".join(names), "__DATA__": bundle}
+    html = re.sub(r"__NAME__|__DATA__",
+                  lambda m: json.dumps(slots[m.group(0)], ensure_ascii=False).replace("</", "<\\/"), SHELL)
     out.write_text(html, encoding="utf-8", newline="\n")
     print(f"wrote {out.name}: {len(nodes)} nodes, {len(edges)} edges")
 
