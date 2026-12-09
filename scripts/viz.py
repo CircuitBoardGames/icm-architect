@@ -129,11 +129,13 @@ def main():
     bundle = {"nodes": nodes, "bodies": bodies, "types": types, "palette": palette,
               "edges": [{"data": {"id": f"{s}__{t}", "source": s, "target": t}} for s, t in sorted(edges)],
               "root": max(degree, key=degree.get) if degree else (nodes[0]["data"]["id"] if nodes else "")}
-    # Both values land inside a <script>: "</" is escaped in each so no heading or note can close
-    # it, and both slots are filled in one pass so neither value can carry the other's token.
+    # Both values land inside a <script>: every "<" is written as \u003c (the same JS string), so no
+    # heading or note can close the block ("</script") or derail the tokenizer ("<!--<script"), and
+    # both slots are filled in one pass so neither value can carry the other's token.
     slots = {"__NAME__": " + ".join(names), "__DATA__": bundle}
     html = re.sub(r"__NAME__|__DATA__",
-                  lambda m: json.dumps(slots[m.group(0)], ensure_ascii=False).replace("</", "<\\/"), SHELL)
+                  lambda m: json.dumps(slots[m.group(0)], ensure_ascii=False).replace("<", "\\u003c")
+                  .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"), SHELL)
     out.write_text(html, encoding="utf-8", newline="\n")
     print(f"wrote {out.name}: {len(nodes)} nodes, {len(edges)} edges")
 
