@@ -29,6 +29,15 @@ CATALOGS = {"agents.md", "claude.md", "gemini.md", "index.md", "_index.md", "log
 LINK = re.compile(r"\[([^\]]*)\]\((<[^>]+>|[^)\s]+)\)")
 
 
+def resource_href(path, base):
+    """The link from the page to a node's file, as text a browser can only read as a path.
+
+    A file can be named `javascript:alert(1).md`. On its own that reads as a URL with a scheme, and
+    the page makes it the href of the Resource link. With `./` in front there is no scheme to find."""
+    rel = Path(os.path.relpath(path, base)).as_posix()
+    return rel if rel.startswith(("./", "../")) else "./" + rel
+
+
 def load(path):
     root, nodes, edges = None, [], []
     for line in path.read_text(encoding="utf-8-sig").splitlines():
@@ -86,7 +95,7 @@ def main():
             tags = [t.strip() for t in (n.get("tags") or "").strip("[]").split(",") if t.strip()]
             nodes.append({"data": {"id": nid, "label": n["title"], "type": n["type"] or "untyped",
                                    "description": n["description"], "tags": tags, "size": 30,
-                                   "resource": Path(os.path.relpath(root / n["node"], out.parent)).as_posix()}})
+                                   "resource": resource_href(root / n["node"], out.parent)}})
 
     edges = set()
     for root, _, items in graphs:
@@ -504,7 +513,8 @@ window.BUNDLE = __DATA__;
     resourceEl.innerHTML = "";
     if (data.resource) {
       const a = document.createElement("a");
-      a.href = data.resource;
+      // A path, whatever the data holds: a name that starts like a scheme never becomes one here.
+      a.href = /^[a-z][a-z0-9+.-]*:/i.test(data.resource) ? "./" + data.resource : data.resource;
       a.textContent = data.resource;
       a.target = "_blank";
       a.rel = "noopener";
