@@ -1,9 +1,18 @@
 {
  "generated": {
-  "sha": "b7e5fde334441169ae601d15bd128f3c7c278465",
-  "time": "2026-12-06T04:59:41Z"
+  "sha": "4a55793abe6b46ca3c8ee81d4adf684c36afecfe",
+  "time": "2026-12-13T04:44:05Z"
  },
  "tests": {
+  "tests/test_ci_workflow_pins.py": [
+   ".forgejo/workflows/markers.yml",
+   ".forgejo/workflows/python.yml",
+   "tests/test_ci_workflow_pins.py"
+  ],
+  "tests/test_ci_workflow_takes_no_pr_text.py": [
+   ".forgejo/workflows/python.yml",
+   "tests/test_ci_workflow_takes_no_pr_text.py"
+  ],
   "tests/test_skill_links.py": [
    "SKILL.md",
    "assets/templates",
@@ -15,6 +24,10 @@
    "references/system-map.md",
    "scripts",
    "tests/test_skill_links.py"
+  ],
+  "tests/test_viz.py": [
+   "scripts/viz.py",
+   "tests/test_viz.py"
   ]
  }
 }
